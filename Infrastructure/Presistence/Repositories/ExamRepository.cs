@@ -59,5 +59,13 @@ namespace Presistence.Repositories
                 .FirstOrDefaultAsync();
         }
 
+        public Task<StudentExams?> GetStudentExamAsync(int studentId, int examId)
+        {
+            return _dbContext.StudentExams
+                .Include(Se => Se.studentAnswers)
+                .ThenInclude(SA => SA.Question)
+                .ThenInclude(Q => Q.Choices)
+                .FirstOrDefaultAsync(se => se.StudentId == studentId && se.ExamId == examId);
+        }
     }
 }
