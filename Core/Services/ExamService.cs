@@ -247,5 +247,30 @@ namespace Services
             return true;
 
         }
+
+        public async Task<bool> GenerateQuestionsToExamAutomatically(int Examid)
+        {
+            var exam= await repository.GetExamWithCourseAndExamQuestion(Examid);
+            if (exam is null) return false;
+            int questionCount = exam.Type == ExamType.Final ? 50 : 10;
+            var questions = exam.Course.Questions
+                .ToList();
+            var random = new Random();
+            var selectedQuestions = questions
+                .OrderBy(x => random.Next())
+                .Take(questionCount)
+                .ToList();
+            exam.ExamQuestions.Clear();
+            foreach (var question in selectedQuestions)
+            {
+                exam.ExamQuestions.Add(new ExamQuestions
+                {
+                    ExamId = exam.Id,
+                    QuestionId = question.Id
+                });
+            }
+            await repository.SaveChangesAsync();
+            return true;
+        }
     }
 }

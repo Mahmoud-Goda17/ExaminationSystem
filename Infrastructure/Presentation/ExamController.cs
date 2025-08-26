@@ -143,5 +143,12 @@ namespace Presentation
             if (!result) return BadRequest("Failed to submit exam. Please ensure the exam and student IDs are correct");
             return Ok("Exam submitted successfully");
         }
+        [HttpPost("{examId}/generate-questions-automatically")]
+        public async Task<IActionResult> GenerateQuestionsToExamAutomatically(int examId)
+        {
+            var result = await service.GenerateQuestionsToExamAutomatically(examId);
+            if (!result) return NotFound("Exam not found or failed to generate questions");
+            return Ok("Questions generated and added to the exam successfully");
+        }                                                           
     }
 }

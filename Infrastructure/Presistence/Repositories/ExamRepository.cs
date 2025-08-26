@@ -19,6 +19,14 @@ namespace Presistence.Repositories
             _dbContext = dbContext;
         }
 
+        public async Task<Exams?> GetExamWithCourseAndExamQuestion(int id)
+        {
+            return await _dbContext.exams
+                .Include(E => E.Course)
+                .ThenInclude(C => C.Questions)
+                .Include(E => E.ExamQuestions)
+                .FirstOrDefaultAsync(e => e.Id == id);  
+        }
 
         public async Task<Exams?> GetExamWithCourseAsync(int id)
         {

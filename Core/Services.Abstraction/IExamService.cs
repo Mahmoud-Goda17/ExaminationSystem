@@ -26,5 +26,7 @@ namespace Services.Abstraction
         Task<StudentExamResultDto?> GetLastResultAsync(int studentId);
         Task<StudentExams?> GetSpecificResultAsync(int studentId, int examId);
         Task<bool> SubmitExamAsync(int examId, int studentId);
+        Task<bool> GenerateQuestionsToExamAutomatically(int Examid);
+
     }
 }
