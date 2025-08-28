@@ -1,17 +1,24 @@
 
 using Domain.Contracts;
+using Domain.Models;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Presistence;
 using Presistence.Data;
 using Presistence.Repositories;
 using Services;
 using Services.Abstraction;
+using Microsoft.IdentityModel.Tokens;
+using Shared;
+using System.Text;
 
 namespace ExaminationSystem.Api
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -40,7 +47,29 @@ namespace ExaminationSystem.Api
             builder.Services.AddScoped<IEnrollementService, EnrollementService>();
             builder.Services.AddScoped<IStudentAnswerService, StudentAnswerService>();
             builder.Services.AddScoped<IStudentAnswerReposatory, StudentAnswerRepository>();
-
+            builder.Services.AddScoped<IDbInitializer,DbInitializer>();
+            builder.Services.AddIdentity<AppUser, IdentityRole>()
+                .AddEntityFrameworkStores<ExamenationSystemDbContext>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            var jwtSettings = builder.Configuration.GetSection("Jwtopt").Get<JwtOptions>(); 
+            builder.Services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            }).AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters()
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = jwtSettings.Issuer,
+                    ValidAudience = jwtSettings.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.SecretKey))
+                };
+            });
+            builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwtopt"));
 
 
 
@@ -54,9 +83,11 @@ namespace ExaminationSystem.Api
             }
 
             app.UseHttpsRedirection();
-
+            app.UseAuthentication();
             app.UseAuthorization();
-
+            using var scope = app.Services.CreateScope();
+            var dbInitializer = scope.ServiceProvider.GetRequiredService<IDbInitializer>();
+            await dbInitializer.InitializeIdentityAsync();
 
             app.MapControllers();
 

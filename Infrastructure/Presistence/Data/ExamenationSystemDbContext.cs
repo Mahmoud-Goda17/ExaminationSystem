@@ -5,11 +5,12 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using Domain.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Presistence.Data
 {
-    public class ExamenationSystemDbContext:DbContext
+    public class ExamenationSystemDbContext:IdentityDbContext<AppUser>
     {
         public ExamenationSystemDbContext(DbContextOptions<ExamenationSystemDbContext> options):base(options)
         {
@@ -17,7 +18,7 @@ namespace Presistence.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
 
-
+            base.OnModelCreating(modelBuilder);
 
             modelBuilder.Entity<StudentExams>()
                         .HasKey(SE => new { SE.StudentId, SE.ExamId });
