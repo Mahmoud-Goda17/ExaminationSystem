@@ -14,5 +14,7 @@ namespace Domain.Contracts
         Task<Exams?> GetExamWithQuestionsAsync(int id);
         Task<StudentExams?> GetLastStudentExamAsync(int studentId);
         Task<StudentExams?> GetSpecificResultAsync(int studentId, int examId);
+        Task<StudentExams?> GetStudentExamAsync(int studentId, int examId);
+        Task<Exams?> GetExamWithCourseAndExamQuestion(int id);
     }
 }

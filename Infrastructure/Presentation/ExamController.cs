@@ -116,7 +116,7 @@ namespace Presentation
         public async Task<IActionResult> GetLastResult(int studentId)
         {
             var result = await service.GetLastResultAsync(studentId);
-            if (result == null) return NotFound("No exam results found for this student.");
+            if (result == null) return NotFound("No exam results found for this student");
 
             return Ok(result);
         }
@@ -126,7 +126,7 @@ namespace Presentation
             var result = await service.GetSpecificResultAsync(studentId, examId);
 
             if (result == null)
-                return NotFound("No result found for this student in this exam.");
+                return NotFound("No result found for this student in this exam");
 
             return Ok(new
             {
@@ -136,5 +136,19 @@ namespace Presentation
                 SubmittedAt = result.SubmitedAt
             });
         }
+        [HttpPost("{examId}/submit")]
+        public async Task<IActionResult> SubmitExam(int examId, int studentId)
+        {
+            var result = await service.SubmitExamAsync(examId, studentId);
+            if (!result) return BadRequest("Failed to submit exam. Please ensure the exam and student IDs are correct");
+            return Ok("Exam submitted successfully");
+        }
+        [HttpPost("{examId}/generate-questions-automatically")]
+        public async Task<IActionResult> GenerateQuestionsToExamAutomatically(int examId)
+        {
+            var result = await service.GenerateQuestionsToExamAutomatically(examId);
+            if (!result) return NotFound("Exam not found or failed to generate questions");
+            return Ok("Questions generated and added to the exam successfully");
+        }                                                           
     }
 }

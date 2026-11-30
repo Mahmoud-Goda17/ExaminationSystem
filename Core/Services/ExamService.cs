@@ -10,6 +10,7 @@ using Shared;
 using Shared.ExamDto;
 using Shared.QuestionDtos;
 using Domain.Enums;
+using System.Runtime.CompilerServices;
 
 namespace Services
 {
@@ -225,6 +226,51 @@ namespace Services
         public async Task<StudentExams?> GetSpecificResultAsync(int studentId, int examId)
         {
             return await repository.GetSpecificResultAsync(studentId, examId);
+        }
+
+        public async Task<bool> SubmitExamAsync(int examId, int studentId)
+        {
+            var studentexam= await repository.GetStudentExamAsync(studentId, examId);
+            if (studentexam is null || studentexam.SubmitedAt!=null) return false;
+            int totalScore = 0;
+            foreach (var answer in studentexam.studentAnswers)
+            {
+                var CorrectChoice = answer.Question.Choices.FirstOrDefault(c => c.IsCorrect);
+                if (CorrectChoice != null && answer.ChoiceId == CorrectChoice.Id)
+                {
+                    totalScore += 1;
+                }
+            }
+            studentexam.SubmitedAt = DateTime.UtcNow;
+            studentexam.Score = totalScore;
+            await repository.SaveChangesAsync();
+            return true;
+
+        }
+
+        public async Task<bool> GenerateQuestionsToExamAutomatically(int Examid)
+        {
+            var exam= await repository.GetExamWithCourseAndExamQuestion(Examid);
+            if (exam is null) return false;
+            int questionCount = exam.Type == ExamType.Final ? 50 : 10;
+            var questions = exam.Course.Questions
+                .ToList();
+            var random = new Random();
+            var selectedQuestions = questions
+                .OrderBy(x => random.Next())
+                .Take(questionCount)
+                .ToList();
+            exam.ExamQuestions.Clear();
+            foreach (var question in selectedQuestions)
+            {
+                exam.ExamQuestions.Add(new ExamQuestions
+                {
+                    ExamId = exam.Id,
+                    QuestionId = question.Id
+                });
+            }
+            await repository.SaveChangesAsync();
+            return true;
         }
     }
 }
